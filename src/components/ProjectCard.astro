@@ -1,0 +1,47 @@
+---
+interface Props {
+  name: string;
+  description: string;
+  url: string;
+  liveUrl?: string;
+  stars?: number;
+  language?: string | null;
+  tags?: string[];
+}
+
+const { name, description, url, liveUrl, stars, language, tags = [] } = Astro.props;
+const allTags = language ? [language, ...tags.filter(t => t !== language)] : tags;
+---
+
+<article class="group rounded-xl border border-slate-100 p-6 transition hover:border-[#2563eb] hover:shadow-sm">
+  <div class="mb-3 flex items-start justify-between gap-2">
+    <h3 class="font-semibold text-slate-900 group-hover:text-[#2563eb] transition-colors">
+      <a href={url} target="_blank" rel="noopener noreferrer">{name}</a>
+    </h3>
+    {stars !== undefined && (
+      <span class="shrink-0 text-xs text-slate-400">★ {stars}</span>
+    )}
+  </div>
+  {description && (
+    <p class="mb-4 text-sm leading-relaxed text-slate-600">{description}</p>
+  )}
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap gap-1.5">
+      {allTags.map(tag => (
+        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+          {tag}
+        </span>
+      ))}
+    </div>
+    {liveUrl && (
+      <a
+        href={liveUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs font-medium text-[#2563eb] hover:underline"
+      >
+        Live Demo →
+      </a>
+    )}
+  </div>
+</article>

@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import BlogPostPreview from '../components/BlogPostPreview.astro';
+import { externalProjects } from '../data/externalProjects.ts';
+
+const GITHUB_USERNAME = 'Marcushio';
+
+const res = await fetch(
+  `https://api.github.com/users/${GITHUB_USERNAME}/repos?type=owner&sort=updated&per_page=30`,
+  { headers: { Accept: 'application/vnd.github.v3+json' } }
+);
+const githubRepos = res.ok
+  ? (await res.json() as any[]).filter((r: any) => !r.fork && !r.archived).slice(0, 6)
+  : [];
+
+const featuredExternal = externalProjects.filter(p => p.featured);
+
+const recentPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+---
+
+<BaseLayout title="Home" description="Marcus Trujillo — software engineer portfolio and blog.">
+  <Hero />
+
+  {(githubRepos.length > 0 || featuredExternal.length > 0) && (
+    <section class="mb-16">
+      <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-xl font-bold text-slate-900">Projects</h2>
+        <a href="/projects" class="text-sm font-medium text-[#2563eb] hover:underline">
+          View all →
+        </a>
+      </div>
+      <ProjectGrid>
+        {featuredExternal.map(p => (
+          <ProjectCard
+            name={p.name}
+            description={p.description}
+            url={p.repo ?? p.url}
+            liveUrl={p.url}
+            tags={p.tags}
+          />
+        ))}
+        {githubRepos.slice(0, 4 - featuredExternal.length).map((repo: any) => (
+          <ProjectCard
+            name={repo.name}
+            description={repo.description ?? ''}
+            url={repo.html_url}
+            stars={repo.stargazers_count}
+            language={repo.language}
+          />
+        ))}
+      </ProjectGrid>
+    </section>
+  )}
+
+  {recentPosts.length > 0 && (
+    <section>
+      <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-xl font-bold text-slate-900">Writing</h2>
+        <a href="/blog" class="text-sm font-medium text-[#2563eb] hover:underline">
+          View all →
+        </a>
+      </div>
+      <div class="space-y-8">
+        {recentPosts.map(post => <BlogPostPreview post={post} />)}
+      </div>
+    </section>
+  )}
+</BaseLayout>

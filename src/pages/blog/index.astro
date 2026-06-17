@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogPostPreview from '../../components/BlogPostPreview.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title="Blog" description="Writing by Marcus Trujillo about software engineering and things I'm building.">
+  <h1 class="mb-2 text-3xl font-bold text-slate-900">Writing</h1>
+  <p class="mb-12 text-slate-500">Things I'm building, learning, and thinking about.</p>
+
+  {posts.length > 0 ? (
+    <div class="space-y-8">
+      {posts.map(post => <BlogPostPreview post={post} />)}
+    </div>
+  ) : (
+    <p class="text-slate-500">Posts coming soon.</p>
+  )}
+</BaseLayout>

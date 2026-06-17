@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import { externalProjects } from '../data/externalProjects.ts';
+
+const GITHUB_USERNAME = 'Marcushio';
+
+const res = await fetch(
+  `https://api.github.com/users/${GITHUB_USERNAME}/repos?type=owner&sort=updated&per_page=30`,
+  { headers: { Accept: 'application/vnd.github.v3+json' } }
+);
+const githubRepos = res.ok
+  ? (await res.json() as any[]).filter((r: any) => !r.fork && !r.archived)
+  : [];
+---
+
+<BaseLayout title="Projects" description="Projects by Marcus Trujillo — GitHub repos and live demos.">
+  <h1 class="mb-12 text-3xl font-bold text-slate-900">Projects</h1>
+
+  {externalProjects.length > 0 && (
+    <section class="mb-12">
+      <h2 class="mb-6 text-lg font-semibold text-slate-700">Live Projects</h2>
+      <ProjectGrid>
+        {externalProjects.map(p => (
+          <ProjectCard
+            name={p.name}
+            description={p.description}
+            url={p.repo ?? p.url}
+            liveUrl={p.url}
+            tags={p.tags}
+          />
+        ))}
+      </ProjectGrid>
+    </section>
+  )}
+
+  {githubRepos.length > 0 && (
+    <section>
+      <h2 class="mb-6 text-lg font-semibold text-slate-700">GitHub</h2>
+      <ProjectGrid>
+        {githubRepos.map((repo: any) => (
+          <ProjectCard
+            name={repo.name}
+            description={repo.description ?? ''}
+            url={repo.html_url}
+            stars={repo.stargazers_count}
+            language={repo.language}
+          />
+        ))}
+      </ProjectGrid>
+    </section>
+  )}
+
+  {githubRepos.length === 0 && externalProjects.length === 0 && (
+    <p class="text-slate-500">Projects coming soon.</p>
+  )}
+</BaseLayout>

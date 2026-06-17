@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-accent: #2563eb;
+  --font-family-sans: "Inter", system-ui, sans-serif;
+}
